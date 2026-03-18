@@ -1,0 +1,8 @@
+.DS_Store
+*.swp
+*.swo
+~$*.xlsx
+
+/2026/FC熊野試合結果2026.xlsx
+/2026/wix-publish.env
+/2026/generated/

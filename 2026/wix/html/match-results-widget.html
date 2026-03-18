@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>最新試合結果</title>
+    <style>
+      :root {
+        --navy: #2d2e2d;
+        --blue: #4b575f;
+        --gold: #b5b8ba;
+        --gold-soft: #f4f5f4;
+        --sky: #f6f7f6;
+        --line: #dedfdd;
+        --text: #2d2e2d;
+        --muted: #727570;
+        --bg: linear-gradient(180deg, #fafaf9 0%, #ffffff 100%);
+        --win: #157347;
+        --draw: #b06b00;
+        --loss: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+        color: var(--text);
+        background: transparent;
+      }
+
+      .shell {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 18px 48px rgba(45, 46, 45, 0.08);
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 24px 24px 14px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 30%),
+          linear-gradient(135deg, rgba(45, 46, 45, 0.98), rgba(74, 76, 73, 0.92));
+        color: #fff;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.62);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.1;
+      }
+
+      .header-meta {
+        margin-top: 10px;
+        font-size: 13px;
+        opacity: 0.82;
+      }
+
+      .tab-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 16px 18px 0;
+      }
+
+      .tab-button {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        padding: 13px 16px;
+        border-radius: 14px 14px 0 0;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 180ms ease;
+      }
+
+      .tab-button.is-active {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: inset 0 -3px 0 #c9ccca;
+      }
+
+      .content {
+        padding: 0 18px 18px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 0 18px 18px 18px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
+      }
+
+      .summary-title {
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .summary-count {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .summary-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(45, 46, 45, 0.12);
+        background: var(--gold-soft);
+        color: var(--navy);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .desktop-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .desktop-table th,
+      .desktop-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf3f8;
+        text-align: left;
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      .desktop-table th {
+        background: #f6f7f6;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+
+      .result-badge {
+        display: inline-flex;
+        min-width: 42px;
+        justify-content: center;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .result-win {
+        color: var(--win);
+        background: rgba(21, 115, 71, 0.12);
+      }
+
+      .result-draw {
+        color: var(--draw);
+        background: rgba(176, 107, 0, 0.12);
+      }
+
+      .result-loss {
+        color: var(--loss);
+        background: rgba(180, 35, 24, 0.12);
+      }
+
+      .mobile-list {
+        display: none;
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+      }
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .card-date {
+        color: var(--blue);
+        font-weight: 800;
+        font-size: 14px;
+      }
+
+      .card-title {
+        margin: 2px 0 0;
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+
+      .meta-label {
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 3px;
+      }
+
+      .meta-value {
+        font-size: 14px;
+        font-weight: 700;
+        word-break: break-word;
+      }
+
+      .empty {
+        padding: 28px 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 767px) {
+        .shell {
+          border-radius: 20px;
+        }
+
+        .header {
+          padding: 20px 18px 12px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .tab-row {
+          gap: 8px;
+          padding: 12px 12px 0;
+        }
+
+        .tab-button {
+          padding: 11px 8px;
+          font-size: 13px;
+        }
+
+        .content {
+          padding: 0 12px 12px;
+        }
+
+        .panel {
+          border-radius: 0 14px 14px 14px;
+        }
+
+        .summary {
+          padding: 16px;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .summary-title {
+          font-size: 18px;
+        }
+
+        .summary-cta {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .desktop-table-wrap {
+          display: none;
+        }
+
+        .mobile-list {
+          display: grid;
+        }
+
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="header">
+        <p class="eyebrow">Match Results</p>
+        <h1>最新試合結果</h1>
+        <div id="updatedAt" class="header-meta">更新待ち</div>
+      </div>
+      <div id="tabs" class="tab-row"></div>
+      <div class="content">
+        <div class="panel">
+        <div class="summary">
+          <div>
+            <div id="summaryTitle" class="summary-title">高学年</div>
+            <div id="summaryCount" class="summary-count">0試合</div>
+          </div>
+          <a id="summaryCta" class="summary-cta" href="https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" target="_blank" rel="noopener noreferrer">試合結果ページを見る</a>
+        </div>
+          <div id="tableWrap" class="desktop-table-wrap"></div>
+          <div id="mobileList" class="mobile-list"></div>
+          <div id="emptyState" class="empty" hidden>試合結果がまだ登録されていません。</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const categoryMeta = {
+        high: "高学年",
+        middle: "中学年",
+        low: "低学年",
+      };
+
+      let currentPayload = {
+        season: "",
+        updatedAt: "",
+        mode: "full",
+        limit: null,
+        moreLink: "https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C",
+        categories: {
+          high: [],
+          middle: [],
+          low: [],
+        },
+      };
+      let currentCategory = "high";
+
+      function resultClass(result) {
+        if (result === "◯") return "result-win";
+        if (result === "△") return "result-draw";
+        return "result-loss";
+      }
+
+      function sendHeight() {
+        requestAnimationFrame(() => {
+          const height = Math.ceil(document.documentElement.scrollHeight);
+          window.parent.postMessage({ type: "resize", height }, "*");
+        });
+      }
+
+      function renderTabs() {
+        const tabs = document.getElementById("tabs");
+        tabs.innerHTML = "";
+
+        Object.entries(categoryMeta).forEach(([key, label]) => {
+          const button = document.createElement("button");
+          button.className = "tab-button" + (key === currentCategory ? " is-active" : "");
+          button.type = "button";
+          button.textContent = label;
+          button.addEventListener("click", () => {
+            currentCategory = key;
+            renderTabs();
+            renderPanel();
+          });
+          tabs.appendChild(button);
+        });
+      }
+
+      function renderTable(rows) {
+        if (!rows.length) {
+          return "";
+        }
+
+        const body = rows
+          .map(
+            (row) => `
+              <tr>
+                <td>${row.date || ""}</td>
+                <td>${row.matchName || ""}</td>
+                <td>${row.grade || ""}</td>
+                <td>${row.opponent || ""}</td>
+                <td>${row.score || ""}</td>
+                <td><span class="result-badge ${resultClass(row.result)}">${row.result || "-"}</span></td>
+                <td>${row.scorer || "-"}</td>
+              </tr>
+            `
+          )
+          .join("");
+
+        return `
+          <table class="desktop-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>大会・試合名</th>
+                <th>学年</th>
+                <th>対戦相手</th>
+                <th>スコア</th>
+                <th>勝敗</th>
+                <th>得点者</th>
+              </tr>
+            </thead>
+            <tbody>${body}</tbody>
+          </table>
+        `;
+      }
+
+      function renderCards(rows) {
+        const list = document.getElementById("mobileList");
+        list.innerHTML = rows
+          .map(
+            (row) => `
+              <article class="card">
+                <div class="card-top">
+                  <div>
+                    <div class="card-date">${row.date || ""}</div>
+                    <div class="card-title">${row.matchName || ""}</div>
+                  </div>
+                  <span class="result-badge ${resultClass(row.result)}">${row.result || "-"}</span>
+                </div>
+                <div class="card-grid">
+                  <div>
+                    <div class="meta-label">学年</div>
+                    <div class="meta-value">${row.grade || "-"}</div>
+                  </div>
+                  <div>
+                    <div class="meta-label">対戦相手</div>
+                    <div class="meta-value">${row.opponent || "-"}</div>
+                  </div>
+                  <div>
+                    <div class="meta-label">スコア</div>
+                    <div class="meta-value">${row.score || "-"}</div>
+                  </div>
+                  <div>
+                    <div class="meta-label">得点者</div>
+                    <div class="meta-value">${row.scorer || "-"}</div>
+                  </div>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      function renderPanel() {
+        const sourceRows = currentPayload.categories[currentCategory] || [];
+        const limitedRows =
+          currentPayload.mode === "compact" && currentPayload.limit
+            ? sourceRows.slice(0, currentPayload.limit)
+            : sourceRows;
+        document.getElementById("summaryTitle").textContent = categoryMeta[currentCategory];
+        document.getElementById("summaryCount").textContent =
+          currentPayload.mode === "compact" && currentPayload.limit && sourceRows.length > currentPayload.limit
+            ? `${sourceRows.length}試合中 ${currentPayload.limit}件を表示`
+            : `${sourceRows.length}試合`;
+        document.getElementById("tableWrap").innerHTML = renderTable(limitedRows);
+        renderCards(limitedRows);
+        document.getElementById("emptyState").hidden = limitedRows.length > 0;
+        const cta = document.getElementById("summaryCta");
+        cta.hidden = currentPayload.mode !== "compact";
+        cta.href = currentPayload.moreLink || "https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C";
+        cta.target = "_blank";
+        cta.rel = "noopener noreferrer";
+        sendHeight();
+      }
+
+      function render(payload) {
+        currentPayload = payload;
+        document.getElementById("updatedAt").textContent = payload.updatedAt
+          ? `最終更新: ${payload.updatedAt}`
+          : "更新待ち";
+        renderTabs();
+        renderPanel();
+      }
+
+      window.onmessage = (event) => {
+        const data = event.data || {};
+        if (data.type === "render" && data.payload) {
+          render(data.payload);
+        }
+      };
+
+      window.addEventListener("resize", sendHeight);
+      sendHeight();
+    </script>
+  </body>
+</html>

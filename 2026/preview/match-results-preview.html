@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FC熊野 試合結果プレビュー</title>
+    <style>
+      :root {
+        --navy: #2d2e2d;
+        --blue: #4b575f;
+        --gold: #b5b8ba;
+        --gold-soft: #f4f5f4;
+        --sky: #f6f7f6;
+        --line: #dedfdd;
+        --text: #2d2e2d;
+        --muted: #727570;
+        --bg: linear-gradient(180deg, #fafaf9 0%, #ffffff 100%);
+        --win: #157347;
+        --draw: #b06b00;
+        --loss: #b42318;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(0, 0, 0, 0.03), transparent 30%),
+          linear-gradient(180deg, #f8f8f7 0%, #f0f0ee 100%);
+      }
+
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      .intro {
+        margin: 0 0 18px;
+      }
+
+      .intro h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+
+      .intro p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .shell {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: 0 18px 48px rgba(45, 46, 45, 0.08);
+        overflow: hidden;
+      }
+
+      .header {
+        padding: 24px 24px 14px;
+        background:
+          radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 30%),
+          linear-gradient(135deg, rgba(45, 46, 45, 0.98), rgba(74, 76, 73, 0.92));
+        color: #fff;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.62);
+      }
+
+      .header h2 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.1;
+      }
+
+      .header-meta {
+        margin-top: 10px;
+        font-size: 13px;
+        opacity: 0.82;
+      }
+
+      .tab-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 16px 18px 0;
+      }
+
+      .tab-button {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        padding: 13px 16px;
+        border-radius: 14px 14px 0 0;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 180ms ease;
+      }
+
+      .tab-button.is-active {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: inset 0 -3px 0 #c9ccca;
+      }
+
+      .content {
+        padding: 0 18px 18px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 0 18px 18px 18px;
+        background: #fff;
+        overflow: hidden;
+      }
+
+      .summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfe 100%);
+      }
+
+      .summary-title {
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .summary-count {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .summary-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(45, 46, 45, 0.12);
+        background: var(--gold-soft);
+        color: var(--navy);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .desktop-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .desktop-table th,
+      .desktop-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf3f8;
+        text-align: left;
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      .desktop-table th {
+        background: #f6f7f6;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+
+      .result-badge {
+        display: inline-flex;
+        min-width: 42px;
+        justify-content: center;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .result-win { color: var(--win); background: rgba(21, 115, 71, 0.12); }
+      .result-draw { color: var(--draw); background: rgba(176, 107, 0, 0.12); }
+      .result-loss { color: var(--loss); background: rgba(180, 35, 24, 0.12); }
+
+      .mobile-list {
+        display: none;
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
+      }
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .card-date { color: var(--blue); font-weight: 800; font-size: 14px; }
+      .card-title { margin: 2px 0 0; font-size: 16px; font-weight: 800; }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+
+      .meta-label { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+      .meta-value { font-size: 14px; font-weight: 700; word-break: break-word; }
+
+      @media (max-width: 767px) {
+        body { padding: 18px 10px; }
+        .intro h1 { font-size: 22px; }
+        .shell { border-radius: 20px; }
+        .header { padding: 20px 18px 12px; }
+        .header h2 { font-size: 24px; }
+        .tab-row { gap: 8px; padding: 12px 12px 0; }
+        .tab-button { padding: 11px 8px; font-size: 13px; }
+        .content { padding: 0 12px 12px; }
+        .panel { border-radius: 0 14px 14px 14px; }
+        .summary { padding: 16px; align-items: flex-start; flex-direction: column; }
+        .summary-title { font-size: 18px; }
+        .summary-cta { width: 100%; justify-content: center; }
+        .desktop-table-wrap { display: none; }
+        .mobile-list { display: grid; }
+        .card-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="intro">
+        <h1>試合結果 UI プレビュー</h1>
+        <p>PCでは一覧表、スマホではカード表示に切り替わる構成です。</p>
+      </div>
+
+      <div class="shell">
+        <div class="header">
+          <p class="eyebrow">Match Results</p>
+          <h2>FC熊野 試合結果</h2>
+          <div id="updatedAt" class="header-meta"></div>
+        </div>
+        <div id="tabs" class="tab-row"></div>
+        <div class="content">
+          <div class="panel">
+            <div class="summary">
+              <div>
+                <div id="summaryTitle" class="summary-title"></div>
+                <div id="summaryCount" class="summary-count"></div>
+              </div>
+              <a id="summaryCta" class="summary-cta" href="https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" target="_blank" rel="noopener noreferrer">試合結果ページを見る</a>
+            </div>
+            <div id="tableWrap" class="desktop-table-wrap"></div>
+            <div id="mobileList" class="mobile-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const payload = {
+        season: 2026,
+        updatedAt: "2026-03-18 09:30",
+        mode: "compact",
+        limit: 10,
+        moreLink: "https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C",
+        categories: {
+          high: [
+            { date: "3/16", matchName: "春季リーグ", grade: "6年", opponent: "下赤塚FC", score: "2-1", result: "◯", scorer: "ソウマ、トキ" },
+            { date: "3/10", matchName: "トレーニングマッチ", grade: "5・6年", opponent: "アミーゴFC", score: "1-1", result: "△", scorer: "ヒロト" },
+            { date: "3/7", matchName: "卒業大会", grade: "高選抜", opponent: "ペガサスFC", score: "3-2", result: "◯", scorer: "トウマ、トキ、ヒロト" },
+            { date: "3/2", matchName: "交流戦", grade: "5年", opponent: "九曜FC", score: "0-2", result: "●", scorer: "" }
+          ],
+          middle: [
+            { date: "3/15", matchName: "区大会", grade: "4年", opponent: "杉並シーダーズ", score: "0-1", result: "●", scorer: "" },
+            { date: "3/8", matchName: "フレンドリー戦", grade: "3年", opponent: "港南FC", score: "4-0", result: "◯", scorer: "リク×2、ダイチ、ソウイチロウ" }
+          ],
+          low: [
+            { date: "3/17", matchName: "スマイルリーグ", grade: "2年", opponent: "浜田山JSC", score: "3-0", result: "◯", scorer: "アオト×2、タイラ" },
+            { date: "3/9", matchName: "フレンドリー戦", grade: "1年", opponent: "BARONPIE", score: "2-2", result: "△", scorer: "ハルマ、レイ" }
+          ]
+        }
+      };
+
+      const categoryMeta = { high: "高学年", middle: "中学年", low: "低学年" };
+      let currentCategory = "high";
+
+      function resultClass(result) {
+        if (result === "◯") return "result-win";
+        if (result === "△") return "result-draw";
+        return "result-loss";
+      }
+
+      function renderTabs() {
+        const tabs = document.getElementById("tabs");
+        tabs.innerHTML = "";
+        Object.entries(categoryMeta).forEach(([key, label]) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tab-button" + (key === currentCategory ? " is-active" : "");
+          button.textContent = label;
+          button.onclick = () => {
+            currentCategory = key;
+            renderTabs();
+            renderPanel();
+          };
+          tabs.appendChild(button);
+        });
+      }
+
+      function renderTable(rows) {
+        return `
+          <table class="desktop-table">
+            <thead>
+              <tr>
+                <th>日付</th>
+                <th>大会・試合名</th>
+                <th>学年</th>
+                <th>対戦相手</th>
+                <th>スコア</th>
+                <th>勝敗</th>
+                <th>得点者</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((row) => `
+                <tr>
+                  <td>${row.date}</td>
+                  <td>${row.matchName}</td>
+                  <td>${row.grade}</td>
+                  <td>${row.opponent}</td>
+                  <td>${row.score}</td>
+                  <td><span class="result-badge ${resultClass(row.result)}">${row.result}</span></td>
+                  <td>${row.scorer || "-"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderCards(rows) {
+        const list = document.getElementById("mobileList");
+        list.innerHTML = rows.map((row) => `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-date">${row.date}</div>
+                <div class="card-title">${row.matchName}</div>
+              </div>
+              <span class="result-badge ${resultClass(row.result)}">${row.result}</span>
+            </div>
+            <div class="card-grid">
+              <div><div class="meta-label">学年</div><div class="meta-value">${row.grade}</div></div>
+              <div><div class="meta-label">対戦相手</div><div class="meta-value">${row.opponent}</div></div>
+              <div><div class="meta-label">スコア</div><div class="meta-value">${row.score}</div></div>
+              <div><div class="meta-label">得点者</div><div class="meta-value">${row.scorer || "-"}</div></div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderPanel() {
+        const sourceRows = payload.categories[currentCategory];
+        const rows = payload.mode === "compact" ? sourceRows.slice(0, payload.limit) : sourceRows;
+        document.getElementById("summaryTitle").textContent = categoryMeta[currentCategory];
+        document.getElementById("summaryCount").textContent =
+          payload.mode === "compact" && sourceRows.length > payload.limit
+            ? `${sourceRows.length}試合中 ${payload.limit}件を表示`
+            : `${sourceRows.length}試合`;
+        document.getElementById("tableWrap").innerHTML = renderTable(rows);
+        renderCards(rows);
+        document.getElementById("summaryCta").style.display = payload.mode === "compact" ? "inline-flex" : "none";
+      }
+
+      document.getElementById("updatedAt").textContent = `最終更新: ${payload.updatedAt}`;
+      renderTabs();
+      renderPanel();
+    </script>
+  </body>
+</html>
