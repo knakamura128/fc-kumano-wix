@@ -1,4 +1,5 @@
 import wixData from 'wix-data';
+import wixLocation from 'wix-location';
 
 const COLLECTION_NAME = 'MatchResults';
 const CATEGORY_ORDER = ['high', 'middle', 'low'];
@@ -63,6 +64,9 @@ export async function mountMatchResultsWidget(htmlComponentId, season, options =
     const message = event.data || {};
     if (message.type === 'resize' && typeof message.height === 'number') {
       widget.height = Math.max(420, Math.ceil(message.height));
+    }
+    if (message.type === 'navigate' && typeof message.url === 'string' && message.url) {
+      wixLocation.to(message.url);
     }
   });
 

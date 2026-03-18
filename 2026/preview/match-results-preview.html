@@ -158,6 +158,7 @@
         text-decoration: none;
         font-size: 13px;
         font-weight: 800;
+        cursor: pointer;
       }
 
       .desktop-table {
@@ -268,7 +269,7 @@
                 <div id="summaryTitle" class="summary-title"></div>
                 <div id="summaryCount" class="summary-count"></div>
               </div>
-              <a id="summaryCta" class="summary-cta" href="https://www.fc-kumano.com/%E8%A9%A6%E5%90%88%E7%B5%90%E6%9E%9C" target="_blank" rel="noopener noreferrer">試合結果ページを見る</a>
+              <button id="summaryCta" class="summary-cta" type="button">試合結果ページを見る</button>
             </div>
             <div id="tableWrap" class="desktop-table-wrap"></div>
             <div id="mobileList" class="mobile-list"></div>
@@ -390,7 +391,11 @@
             : `${sourceRows.length}試合`;
         document.getElementById("tableWrap").innerHTML = renderTable(rows);
         renderCards(rows);
-        document.getElementById("summaryCta").style.display = payload.mode === "compact" ? "inline-flex" : "none";
+        const cta = document.getElementById("summaryCta");
+        cta.style.display = payload.mode === "compact" ? "inline-flex" : "none";
+        cta.onclick = () => {
+          window.location.href = payload.moreLink;
+        };
       }
 
       document.getElementById("updatedAt").textContent = `最終更新: ${payload.updatedAt}`;
